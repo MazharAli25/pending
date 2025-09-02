@@ -1,0 +1,9 @@
+@import "tailwindcss";
+
+.brown-bg {
+  background-color:#49412c ;
+}
+
+.brown-text {
+  color: #49412c;
+}

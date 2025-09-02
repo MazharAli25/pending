@@ -1,0 +1,55 @@
+<?php
+
+use App\Http\Controllers\ProfileController;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\QuizController;
+use App\Http\Controllers\TeacherController;
+use App\Http\Controllers\StudentController;
+use App\Http\Controllers\QuestionController;
+use App\Http\Controllers\UserController;
+
+Route::get('/', function () {
+    return view('welcome');
+});
+
+Route::get('/dashboard', function () {
+    return view('dashboard');
+})->middleware(['auth', 'verified'])->name('dashboard');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+Route::middleware(['auth', 'admin'])->group(function () {
+    Route::resource('admin', AdminController::class);
+});
+
+Route::middleware(['auth', 'admin'])->group(function () {
+    Route::resource('users', UserController::class);
+});
+
+
+Route::middleware(['auth', 'teacher'])->group(function () {
+    Route::resource('teacher', TeacherController::class);
+});
+Route::middleware(['auth', 'student'])->group(function () {
+    Route::resource('student', StudentController::class);
+    Route::post('student/mcqRecord',[StudentController::class,'mcqRecord'])->name('student.mcqRecord');
+    Route::get('student/{quiz}',[StudentController::class,'show'])->name('student.show');
+});
+
+Route::middleware(['auth','authors'])->group(function(){
+    Route::resource('quiz', QuizController::class);
+    Route::resource('question', QuestionController::class);
+    Route::get('questions', [QuestionController::class, 'questions'])->name('questions');
+});
+
+Route::post('quiz/options', [QuizController::class, 'options'])->name('quiz.options');
+require __DIR__.'/auth.php';
+
+
+
+Route::get('/results', [StudentController::class, 'results'])->name('student.results');
